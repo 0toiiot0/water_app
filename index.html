@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>물 한 잔 카운터</title>
+
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#1C6FD8">
+
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="물한잔">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: #DDEEFB;
+    min-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  body { padding: 20px 0; }
+
+  @keyframes popIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    60% { transform: scale(1.12); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(14px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+    15% { opacity: 1; }
+    100% { transform: translateY(360px) rotate(280deg); opacity: 0; }
+  }
+
+  #app {
+    width: 390px;
+    height: 844px;
+    margin: 0 auto;
+    position: relative;
+    border-radius: 44px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #EAF6FF 0%, #F9FDFF 55%, #FFFFFF 100%);
+    box-shadow: 0 30px 60px -20px rgba(20, 60, 100, 0.25);
+    font-family: 'Nunito', system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .header {
+    padding: 56px 28px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .header-label {
+    font-size: 15px;
+    font-weight: 800;
+    color: #4FA0DB;
+    letter-spacing: 0.3px;
+  }
+  .count-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .count-number {
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 96px;
+    font-weight: 800;
+    color: #1C6FD8;
+    line-height: 1;
+    letter-spacing: -2px;
+  }
+  .count-unit {
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 34px;
+    font-weight: 700;
+    color: #1C6FD8;
+  }
+  .goal-text {
+    font-size: 14px;
+    font-weight: 700;
+    color: #7FAFDD;
+  }
+
+  .cups-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 30px;
+  }
+  .cups-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px 16px;
+  }
+  .cup-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cup-svg {
+    filter: drop-shadow(0 3px 6px rgba(28, 111, 216, 0.12));
+  }
+  .cup-fill,
+  .cup-wave {
+    animation: floatUp 0.35s ease-out;
+  }
+
+  .actions {
+    padding: 0 24px 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .actions-row {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .btn-drink {
+    flex: 1;
+    background: #2E90FA;
+    color: #fff;
+    border: none;
+    border-radius: 28px;
+    padding: 20px 18px;
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    box-shadow: 0 10px 24px -8px rgba(46, 144, 250, 0.55);
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  .btn-drink:hover { background: #2680E0; }
+  .btn-drink:active { transform: scale(0.97); }
+
+  .btn-reset {
+    flex: none;
+    width: 104px;
+    background: #EEF6FE;
+    color: #5E93C4;
+    border: none;
+    border-radius: 28px;
+    padding: 20px 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    line-height: 1.2;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  .btn-reset:hover { background: #E1EEFB; }
+  .btn-reset:active { transform: scale(0.97); }
+
+  .celebration {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, #2E90FA 0%, #1C6FD8 100%);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 40px;
+    overflow: hidden;
+  }
+  .celebration.show { display: flex; }
+  .confetti-piece {
+    position: absolute;
+    top: -10px;
+    width: 8px;
+    height: 8px;
+    border-radius: 3px;
+  }
+  .celebration-cup {
+    animation: popIn 0.5s cubic-bezier(.34, 1.56, .64, 1);
+  }
+  .celebration-title {
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 30px;
+    font-weight: 800;
+    color: #fff;
+    text-align: center;
+    animation: floatUp 0.4s ease-out;
+  }
+  .celebration-sub {
+    font-size: 15px;
+    font-weight: 700;
+    color: #DCEEFF;
+    text-align: center;
+  }
+  .btn-confirm {
+    margin-top: 12px;
+    background: #fff;
+    color: #1C6FD8;
+    border: none;
+    border-radius: 24px;
+    padding: 14px 36px;
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="header">
+    <div class="header-label">오늘 마신 물</div>
+    <div class="count-row">
+      <span class="count-number" id="countNumber">0</span>
+      <span class="count-unit">잔</span>
+    </div>
+    <div class="goal-text" id="goalText">목표 8잔 중 0잔 마셨어요</div>
+  </div>
+
+  <div class="cups-wrap">
+    <div class="cups-grid" id="cupsGrid"></div>
+  </div>
+
+  <div class="actions">
+    <div class="actions-row">
+      <button class="btn-drink" id="drinkBtn">물 한 잔 마셨어요</button>
+      <button class="btn-reset" id="resetBtn">오늘 기록<br>지우기</button>
+    </div>
+  </div>
+
+  <div class="celebration" id="celebration">
+    <div id="confettiContainer"></div>
+    <svg class="celebration-cup" width="120" height="140" viewBox="0 0 52 62">
+      <path d="M10 6 H42 L37 54 Q36 58 32 58 H20 Q16 58 15 54 Z" fill="#EAF6FF" stroke="#ffffff" stroke-width="3"></path>
+      <path d="M15.3 20 H36.7 L33.5 53.2 Q33 55.5 31 55.5 H21 Q19 55.5 18.5 53.2 Z" fill="#2E90FA"></path>
+      <circle cx="21" cy="34" r="2.4" fill="#fff"></circle>
+      <circle cx="31" cy="34" r="2.4" fill="#fff"></circle>
+      <path d="M20 42 Q26 47 32 42" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+    </svg>
+    <div class="celebration-title">오늘 목표 달성!</div>
+    <div class="celebration-sub">물 8잔을 다 마셨어요</div>
+    <button class="btn-confirm" id="confirmBtn">확인</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const GOAL = 8;
+  const STORAGE_KEY = 'waterCounter';
+
+  const today = () => new Date().toISOString().slice(0, 10);
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed.date === today()) {
+          return { count: parsed.count || 0 };
+        }
+      }
+    } catch (e) {}
+    return { count: 0 };
+  }
+
+  function saveState(count) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ date: today(), count }));
+    } catch (e) {}
+  }
+
+  let state = loadState();
+
+  const countNumber = document.getElementById('countNumber');
+  const goalText = document.getElementById('goalText');
+  const cupsGrid = document.getElementById('cupsGrid');
+  const drinkBtn = document.getElementById('drinkBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const celebration = document.getElementById('celebration');
+  const confettiContainer = document.getElementById('confettiContainer');
+  const confirmBtn = document.getElementById('confirmBtn');
+
+  const CONFETTI_COLORS = ['#FFE066', '#FF8FA3', '#8FE3FF', '#FFFFFF', '#B9F6C1'];
+
+  function buildCupSvg(filled) {
+    const bg = filled ? '#2E90FA' : '#F2F8FE';
+    const stroke = filled ? '#2E90FA' : '#BFE0FB';
+    const fillPaths = filled
+      ? `<path class="cup-fill" d="M15.3 30 H36.7 L33.5 53.2 Q33 55.5 31 55.5 H21 Q19 55.5 18.5 53.2 Z" fill="#2E90FA"></path>
+         <path class="cup-wave" d="M14.4 25 Q19 22 24 25 T34 25 T37.6 25 L36.7 30 H15.3 Z" fill="#57AEFF"></path>`
+      : '';
+    return `<svg class="cup-svg" width="66" height="78" viewBox="0 0 52 62">
+      <path d="M10 6 H42 L37 54 Q36 58 32 58 H20 Q16 58 15 54 Z" fill="${bg}" stroke="${stroke}" stroke-width="3"></path>
+      ${fillPaths}
+    </svg>`;
+  }
+
+  function renderConfetti() {
+    confettiContainer.innerHTML = '';
+    for (let i = 0; i < 10; i++) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = (8 + i * 9) + '%';
+      piece.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+      piece.style.animation = `confettiFall ${2 + (i % 3) * 0.4}s ease-in ${i * 0.15}s infinite`;
+      confettiContainer.appendChild(piece);
+    }
+  }
+
+  function render() {
+    const count = state.count;
+    countNumber.textContent = count;
+    goalText.textContent = `목표 ${GOAL}잔 중 ${count}잔 마셨어요`;
+
+    cupsGrid.innerHTML = '';
+    for (let i = 0; i < GOAL; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'cup-cell';
+      cell.innerHTML = buildCupSvg(i < count);
+      cupsGrid.appendChild(cell);
+    }
+
+    drinkBtn.textContent = count >= GOAL ? '오늘 목표 달성!' : '물 한 잔 마셨어요';
+  }
+
+  function drink() {
+    if (state.count >= GOAL) return;
+    state.count += 1;
+    saveState(state.count);
+    render();
+    if (state.count === GOAL) {
+      renderConfetti();
+      celebration.classList.add('show');
+    }
+  }
+
+  function resetToday() {
+    state.count = 0;
+    saveState(state.count);
+    celebration.classList.remove('show');
+    render();
+  }
+
+  function dismissCelebration() {
+    celebration.classList.remove('show');
+  }
+
+  drinkBtn.addEventListener('click', drink);
+  resetBtn.addEventListener('click', resetToday);
+  confirmBtn.addEventListener('click', dismissCelebration);
+
+  render();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch((err) => {
+        console.error('Service worker registration failed:', err);
+      });
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
